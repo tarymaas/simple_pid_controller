@@ -7,6 +7,7 @@ import logging
 from homeassistant.components.number import RestoreNumber
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.entity import EntityCategory
 
@@ -16,6 +17,7 @@ from .const import (
     CONF_INPUT_RANGE_MAX,
     CONF_OUTPUT_RANGE_MIN,
     CONF_OUTPUT_RANGE_MAX,
+    CONF_SETPOINT_ENTITY_ID,
     CONF_STEP_PREFIX,
     DEFAULT_INPUT_RANGE_MIN,
     DEFAULT_INPUT_RANGE_MAX,
@@ -169,6 +171,9 @@ class ControlParameterNumber(RestoreNumber):
         self._attr_native_value = desc["default"]
         self._attr_entity_category = desc["entity_category"]
         self._key = desc["key"]
+        self._attr_available = not (
+            self._key == "setpoint" and entry.options.get(CONF_SETPOINT_ENTITY_ID)
+        )
 
         # Compute range limits based on key
         opts = entry.options or {}
@@ -247,5 +252,9 @@ class ControlParameterNumber(RestoreNumber):
         return self._attr_native_value
 
     async def async_set_native_value(self, value: float) -> None:
+        if not self.available:
+            raise HomeAssistantError(
+                "The manual setpoint is inactive while a setpoint sensor is configured"
+            )
         self._attr_native_value = value
         self.async_write_ha_state()

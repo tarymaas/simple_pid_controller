@@ -156,8 +156,10 @@ template:
 
 An optional **Setpoint Sensor** can be selected in the integration options. When
 selected, its numeric state is used as the live setpoint instead of the
-`Setpoint` number entity. If the selected sensor is unavailable or non-numeric,
-the PID update is skipped until it provides a valid value.
+`Setpoint` number entity, which is shown as unavailable until the sensor is
+removed from the options. Its saved manual value is retained. If the selected
+sensor is unavailable or non-numeric, the PID update is skipped until it
+provides a valid value.
 
 ---
 

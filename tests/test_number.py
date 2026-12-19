@@ -1,5 +1,9 @@
 import pytest
 import logging
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
 from custom_components.simple_pid_controller.number import (
     PID_NUMBER_ENTITIES,
     CONTROL_NUMBER_ENTITIES,
@@ -7,6 +11,7 @@ from custom_components.simple_pid_controller.number import (
     ControlParameterNumber,
 )
 from custom_components.simple_pid_controller.const import (
+    CONF_SETPOINT_ENTITY_ID,
     CONF_STEP_PREFIX,
     DEFAULT_INPUT_RANGE_MIN,
     DEFAULT_INPUT_RANGE_MAX,
@@ -222,3 +227,60 @@ async def test_control_number_step_defaults(hass, config_entry, desc):
     """Test that ControlParameterNumber falls back to DEFAULT_STEPS when no option is set."""
     num = ControlParameterNumber(hass, config_entry, desc)
     assert num._attr_native_step == DEFAULT_STEPS[desc["key"]]
+
+
+@pytest.mark.usefixtures("setup_integration")
+async def test_manual_setpoint_unavailable_with_sensor(hass, config_entry, monkeypatch):
+    """Only the manual setpoint becomes unavailable when a sensor is configured."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        entry_id="sensor_setpoint_test",
+        data=config_entry.data,
+        options={CONF_SETPOINT_ENTITY_ID: "sensor.target"},
+    )
+    entry.runtime_data = config_entry.runtime_data
+    setpoint = ControlParameterNumber(hass, entry, CONTROL_NUMBER_ENTITIES[0])
+    output_min = ControlParameterNumber(hass, entry, CONTROL_NUMBER_ENTITIES[1])
+
+    assert not setpoint.available
+    assert output_min.available
+
+    async def last_value():
+        return type("Last", (), {"native_value": 23.0})
+
+    monkeypatch.setattr(setpoint, "async_get_last_number_data", last_value)
+    await setpoint.async_added_to_hass()
+    assert setpoint.native_value == 23.0
+    with pytest.raises(HomeAssistantError, match="manual setpoint is inactive"):
+        await setpoint.async_set_native_value(24.0)
+    assert setpoint.native_value == 23.0
+
+
+@pytest.mark.usefixtures("setup_integration")
+async def test_manual_setpoint_available_without_sensor(hass, config_entry):
+    """Keep the manual setpoint available when no sensor is configured."""
+    setpoint = ControlParameterNumber(hass, config_entry, CONTROL_NUMBER_ENTITIES[0])
+    assert setpoint.available
+
+
+@pytest.mark.usefixtures("setup_integration")
+async def test_setpoint_restored_after_sensor_removed(hass, config_entry):
+    """Keep the manual value across options reloads while disabling its control."""
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(
+        "number", DOMAIN, f"{config_entry.entry_id}_setpoint"
+    )
+    assert entity_id is not None
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": entity_id, "value": 23}, blocking=True
+    )
+    hass.states.async_set("sensor.target", "30")
+    hass.config_entries.async_update_entry(
+        config_entry, options={CONF_SETPOINT_ENTITY_ID: "sensor.target"}
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "unavailable"
+
+    hass.config_entries.async_update_entry(config_entry, options={})
+    await hass.async_block_till_done()
+    assert float(hass.states.get(entity_id).state) == 23
