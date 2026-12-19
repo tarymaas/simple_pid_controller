@@ -29,9 +29,10 @@
     "step": {
       "init": {
         "title": "Edit PID Controller Options",
-        "description": "Modify the sensor entity and range used by the controller.",
+        "description": "Modify the sensor, setpoint source, and range used by the controller.",
         "data": {
           "sensor_entity_id": "Sensor Entity",
+          "setpoint_entity_id": "Setpoint Sensor",
           "input_range_min": "Minimum Input Range",
           "input_range_max": "Maximum Input Range",
           "output_range_min": "Minimum Output Range",
@@ -55,7 +56,8 @@
           "step_output_min": "Increment size for the output minimum.",
           "step_output_max": "Increment size for the output maximum.",
           "step_starting_output": "Increment size for the startup value.",
-          "time_unit": "Time unit for the integral and derivative terms. When set to hours, Ki is divided by 3600 and Kd is multiplied by 3600 before being applied."
+          "time_unit": "Time unit for the integral and derivative terms. When set to hours, Ki is divided by 3600 and Kd is multiplied by 3600 before being applied.",
+          "setpoint_entity_id": "Optional numeric sensor used as the setpoint; when selected, it overrides the Setpoint number entity."
         }
       }
     },

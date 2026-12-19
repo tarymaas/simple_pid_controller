@@ -21,6 +21,7 @@ from .const import (
     CONF_NAME,
     DEFAULT_NAME,
     CONF_SENSOR_ENTITY_ID,
+    CONF_SETPOINT_ENTITY_ID,
     CONF_INPUT_RANGE_MIN,
     CONF_INPUT_RANGE_MAX,
     CONF_OUTPUT_RANGE_MIN,
@@ -149,6 +150,9 @@ class PIDControllerOptionsFlowHandler(OptionsFlow):
         current_sensor = self.config_entry.options.get(
             CONF_SENSOR_ENTITY_ID
         ) or self.config_entry.data.get(CONF_SENSOR_ENTITY_ID)
+        current_setpoint_sensor = self.config_entry.options.get(
+            CONF_SETPOINT_ENTITY_ID
+        )
         current_input_min = self.config_entry.options.get(
             CONF_INPUT_RANGE_MIN, DEFAULT_INPUT_RANGE_MIN
         )
@@ -183,6 +187,10 @@ class PIDControllerOptionsFlowHandler(OptionsFlow):
                 vol.Required(
                     CONF_SENSOR_ENTITY_ID,
                     default=current_sensor,
+                ): selector({"entity": {"domain": "sensor"}}),
+                vol.Optional(
+                    CONF_SETPOINT_ENTITY_ID,
+                    default=current_setpoint_sensor,
                 ): selector({"entity": {"domain": "sensor"}}),
                 vol.Required(
                     CONF_INPUT_RANGE_MIN,

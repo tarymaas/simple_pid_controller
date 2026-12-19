@@ -147,12 +147,17 @@ template:
 | Sensor   | `PID P/I/D Contribution`      | Diagnostic terms. Disabled by default.             |
 | Sensor   | `Error`, `Error integral`, `Error derivative` | Error and the integral/derivative the I and D terms are calculated from. Disabled by default. |
 | Number   | `Kp`, `Ki`, `Kd`              | PID gains.                                         |
-| Number   | `Setpoint`                    | Desired system target.                             |
+| Number   | `Setpoint`                    | Desired system target when no Setpoint Sensor is configured. |
 | Number   | `Output Min` / `Output Max`   | Min/max control limits.                            |
 | Number   | `Sample Time`                 | PID evaluation rate in seconds.                    |
 | Switch   | `Auto Mode`                   | Enable/disable PID automation.                     |
 | Switch   | `Proportional on Measurement` | Use measurement instead of error for P term.       |
 | Switch   | `Windup Protection`           | Toggle windup protection                           |
+
+An optional **Setpoint Sensor** can be selected in the integration options. When
+selected, its numeric state is used as the live setpoint instead of the
+`Setpoint` number entity. If the selected sensor is unavailable or non-numeric,
+the PID update is skipped until it provides a valid value.
 
 ---
 

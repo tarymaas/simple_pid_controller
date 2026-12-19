@@ -80,6 +80,32 @@ def test_get_input_sensor_value_invalid(hass, config_entry):
     assert handle.get_input_sensor_value() is None
 
 
+@pytest.mark.parametrize(
+    "state_value, expected",
+    [
+        ("12.34", 12.34),
+        ("unknown", None),
+        ("unavailable", None),
+        ("not_a_number", None),
+    ],
+)
+def test_get_setpoint_value_from_sensor(hass, config_entry, state_value, expected):
+    """Return a numeric setpoint from the configured sensor, or None if unusable."""
+    handle = PIDDeviceHandle(hass, config_entry)
+    handle.setpoint_entity_id = "sensor.pid_setpoint"
+    hass.states.async_set(handle.setpoint_entity_id, state_value)
+
+    assert handle.get_setpoint_value() == expected
+
+
+def test_get_setpoint_value_uses_number_without_sensor(hass, config_entry, monkeypatch):
+    """Fall back to the existing Setpoint number when no sensor is configured."""
+    handle = PIDDeviceHandle(hass, config_entry)
+    monkeypatch.setattr(handle, "get_number", lambda key: 42.0)
+
+    assert handle.get_setpoint_value() == 42.0
+
+
 @pytest.mark.parametrize("state", ["unknown", "unavailable"])
 async def test_get_switch_returns_true_when_state_unavailable(
     hass, config_entry, state

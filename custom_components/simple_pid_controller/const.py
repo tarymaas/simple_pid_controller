@@ -6,6 +6,7 @@ CONF_NAME = "name"
 DEFAULT_NAME = "sPID-x"
 
 CONF_SENSOR_ENTITY_ID = "sensor_entity_id"
+CONF_SETPOINT_ENTITY_ID = "setpoint_entity_id"
 
 CONF_INPUT_RANGE_MIN = "input_range_min"
 CONF_INPUT_RANGE_MAX = "input_range_max"

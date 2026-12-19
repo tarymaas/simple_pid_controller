@@ -9,6 +9,7 @@ from custom_components.simple_pid_controller.const import (
     DOMAIN,
     CONF_NAME,
     CONF_SENSOR_ENTITY_ID,
+    CONF_SETPOINT_ENTITY_ID,
     CONF_INPUT_RANGE_MIN,
     CONF_INPUT_RANGE_MAX,
     CONF_OUTPUT_RANGE_MIN,
@@ -141,6 +142,7 @@ def test_async_get_options_flow():
         (
             {
                 CONF_SENSOR_ENTITY_ID: "sensor.new",
+                CONF_SETPOINT_ENTITY_ID: "sensor.target",
                 CONF_INPUT_RANGE_MIN: 1.0,
                 CONF_INPUT_RANGE_MAX: 10.0,
                 CONF_OUTPUT_RANGE_MIN: 1.0,

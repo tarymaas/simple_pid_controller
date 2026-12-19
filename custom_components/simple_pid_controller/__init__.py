@@ -19,6 +19,7 @@ from .const import (
     DOMAIN,
     CONF_NAME,
     CONF_SENSOR_ENTITY_ID,
+    CONF_SETPOINT_ENTITY_ID,
     CONF_INPUT_RANGE_MIN,
     CONF_INPUT_RANGE_MAX,
     CONF_OUTPUT_RANGE_MIN,
@@ -86,6 +87,7 @@ class PIDDeviceHandle:
         self.sensor_entity_id = entry.options.get(
             CONF_SENSOR_ENTITY_ID, entry.data.get(CONF_SENSOR_ENTITY_ID)
         )
+        self.setpoint_entity_id = entry.options.get(CONF_SETPOINT_ENTITY_ID)
         self.time_unit = entry.options.get(
             CONF_TIME_UNIT,
             entry.data.get(CONF_TIME_UNIT, DEFAULT_TIME_UNIT),
@@ -161,6 +163,24 @@ class PIDDeviceHandle:
                     f"Sensor {self.sensor_entity_id} invalid value. PID-calculation skipped."
                 )
         return None
+
+    def get_setpoint_value(self) -> float | None:
+        """Return the configured setpoint sensor value or the Setpoint number."""
+        if self.setpoint_entity_id is None:
+            return self.get_number("setpoint")
+
+        state = self.hass.states.get(self.setpoint_entity_id)
+        if state is None or state.state in ("unknown", "unavailable"):
+            return None
+        try:
+            return float(state.state)
+        except ValueError:
+            _LOGGER.warning(
+                "Setpoint sensor %s has invalid value %s",
+                self.setpoint_entity_id,
+                state.state,
+            )
+            return None
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

@@ -55,7 +55,9 @@ async def async_setup_entry(
         kp = handle.get_number("kp")
         ki = handle.get_number("ki")
         kd = handle.get_number("kd")
-        setpoint = handle.get_number("setpoint")
+        setpoint = handle.get_setpoint_value()
+        if setpoint is None:
+            raise ValueError("Setpoint not available")
         starting_output = handle.get_number("starting_output")
         start_mode = handle.get_select("start_mode")
         sample_time = handle.get_number("sample_time")
@@ -228,6 +230,12 @@ async def async_setup_entry(
         )
         entry.async_on_unload(unsub)
 
+    if handle.setpoint_entity_id is not None:
+        unsub = hass.bus.async_listen(
+            "state_changed", make_listener(handle.setpoint_entity_id)
+        )
+        entry.async_on_unload(unsub)
+
     for key in ["auto_mode", "proportional_on_measurement", "windup_protection"]:
         unsub = hass.bus.async_listen(
             "state_changed", make_listener(f"switch.{entry.entry_id}_{key}")
@@ -323,7 +331,7 @@ class PIDContributionSensor(CoordinatorEntity[PIDDataCoordinator], SensorEntity)
     def native_value(self):
         contributions = self._handle.last_contributions
         input_value = self._handle.get_input_sensor_value()
-        setpoint = self._handle.get_number("setpoint")
+        setpoint = self._handle.get_setpoint_value()
 
         if input_value is None or setpoint is None:
             error = 0
