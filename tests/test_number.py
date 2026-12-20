@@ -54,6 +54,22 @@ async def test_number_entity_attributes(hass, config_entry, desc):
 
 @pytest.mark.usefixtures("setup_integration")
 @pytest.mark.parametrize(
+    "key, icon",
+    [
+        ("kp", "mdi:alpha-p"),
+        ("ki", "mdi:alpha-i"),
+        ("kd", "mdi:alpha-d"),
+        ("sample_time", "mdi:ray-vertex"),
+    ],
+)
+async def test_pid_parameter_icons(hass, config_entry, key, icon):
+    """PID parameters expose their intended icons."""
+    state = hass.states.get(f"number.{config_entry.entry_id}_{key}")
+    assert state.attributes["icon"] == icon
+
+
+@pytest.mark.usefixtures("setup_integration")
+@pytest.mark.parametrize(
     "last_value, expected",
     [
         (PID_NUMBER_ENTITIES[0]["min"] - 1, PID_NUMBER_ENTITIES[0]["min"]),

@@ -13,6 +13,24 @@ from custom_components.simple_pid_controller import sensor as sensor_module
 
 
 @pytest.mark.usefixtures("setup_integration")
+@pytest.mark.parametrize(
+    "key, icon",
+    [
+        ("pid_p_contrib", "mdi:alpha-p-circle"),
+        ("pid_i_contrib", "mdi:alpha-i-circle"),
+        ("pid_d_contrib", "mdi:alpha-d-circle"),
+        ("error", None),
+    ],
+)
+async def test_pid_contribution_icons(hass, config_entry, key, icon):
+    """Contribution diagnostics expose their intended icons."""
+    sensor = PIDContributionSensor(
+        hass, config_entry, key, key, config_entry.runtime_data.coordinator
+    )
+    assert sensor.icon == icon
+
+
+@pytest.mark.usefixtures("setup_integration")
 @pytest.mark.asyncio
 async def test_pid_output_and_contributions_update(hass, config_entry):
     """Test that PID output and contribution sensors update on Home Assistant start."""

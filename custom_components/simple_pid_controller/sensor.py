@@ -322,6 +322,11 @@ class PIDContributionSensor(CoordinatorEntity[PIDDataCoordinator], SensorEntity)
 
         BasePIDEntity.__init__(self, hass, entry, key, name)
 
+        self._attr_icon = {
+            "pid_p_contrib": "mdi:alpha-p-circle",
+            "pid_i_contrib": "mdi:alpha-i-circle",
+            "pid_d_contrib": "mdi:alpha-d-circle",
+        }.get(key)
         self._attr_entity_category = EntityCategory.DIAGNOSTIC
         self._attr_entity_registry_enabled_default = False
         self._attr_state_class = SensorStateClass.MEASUREMENT

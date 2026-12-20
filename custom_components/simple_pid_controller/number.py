@@ -36,6 +36,7 @@ PID_NUMBER_ENTITIES = [
     {
         "name": "Kp",
         "key": "kp",
+        "icon": "mdi:alpha-p",
         "unit": "",
         "min": -10000.0,
         "max": 10000.0,
@@ -46,6 +47,7 @@ PID_NUMBER_ENTITIES = [
     {
         "name": "Ki",
         "key": "ki",
+        "icon": "mdi:alpha-i",
         "unit": "",
         "min": -10000.0,
         "max": 10000.0,
@@ -56,6 +58,7 @@ PID_NUMBER_ENTITIES = [
     {
         "name": "Kd",
         "key": "kd",
+        "icon": "mdi:alpha-d",
         "unit": "",
         "min": -10000.0,
         "max": 10000.0,
@@ -128,7 +131,7 @@ class PIDParameterNumber(RestoreNumber):
         BasePIDEntity.__init__(self, hass, entry, desc["key"], desc["name"])
         RestoreNumber.__init__(self)
 
-        self._attr_icon = "mdi:ray-vertex"
+        self._attr_icon = desc.get("icon", "mdi:ray-vertex")
         self._attr_mode = "box"
         self._attr_native_unit_of_measurement = desc["unit"]
         self._attr_native_min_value = desc["min"]
